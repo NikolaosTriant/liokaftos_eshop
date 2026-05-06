@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LIOKAFTOS — Checkout v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:       #000000;
+  --s1:       #0a0a0a;
+  --s2:       #111111;
+  --s3:       #1a1a1a;
+  --orange:   #E8660A;
+  --ob:       rgba(232,102,10,.22);
+  --od:       rgba(232,102,10,.07);
+  --border:   rgba(255,255,255,.07);
+  --borderlt: rgba(255,255,255,.13);
+  --txt:      #f0f0f0;
+  --txt2:     #888888;
+  --txt3:     #444444;
+  --fn-d: 'Barlow Condensed', sans-serif;
+  --fn-b: 'Barlow', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--fn-b);
+  color: var(--txt);
+  min-height: 100vh;
+}
+
+.phone-wrap {
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100vh;
+  /* LUXURY UPGRADE 1: subtle vertical gradient depth */
+  background: linear-gradient(180deg, #0d0d0d 0%, #080808 60%, #060606 100%);
+  position: relative;
+  /* subtle grain overlay */
+  isolation: isolate;
+}
+.phone-wrap::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  max-width: 390px;
+  margin: 0 auto;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.back-btn {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--borderlt);
+  background: var(--s2);
+  color: var(--txt);
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+/* TOP BAR TITLE: Barlow (not condensed) — matches app navigation */
+.top-bar-title {
+  font-family: var(--fn-b);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: var(--txt);
+  flex: 1;
+}
+
+/* ── BRAND STAMP ── */
+.brand-stamp {
+  padding: 32px 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* LUXURY UPGRADE 2: ambient glow behind logo */
+.brand-stamp::before {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 120px;
+  background: radial-gradient(ellipse at center, rgba(232,102,10,0.09) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.brand-mark {
+  width: 56px;
+  height: 56px;
+  position: relative;
+  z-index: 1;
+}
+/* 
+  REAL LOGO: replace this <svg> with:
+  <img src="Logo_Mark.png" width="56" height="56" alt="LIOKAFTOS mark">
+  
+  The SVG below is a geometric approximation for reference only.
+*/
+.brand-mark svg { width: 100%; height: 100%; }
+
+.brand-wordmarks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 10px;
+  gap: 2px;
+  position: relative;
+  z-index: 1;
+}
+/*
+  REAL WORDMARKS: replace .brand-name and .brand-sub spans with:
+  <img src="LIOKAFTOS.png" height="20" alt="LIOKAFTOS">
+  <img src="HAIR_STUDIO.png" height="11" alt="HAIR STUDIO">
+*/
+.brand-name {
+  font-family: var(--fn-d);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.28em;
+  color: var(--txt);
+}
+.brand-sub {
+  font-family: var(--fn-d);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  color: var(--txt2);
+}
+.brand-divider {
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  margin-top: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── ORDER SUMMARY ── */
+.summary-bar {
+  margin: 0 0 2px;
+  background: var(--s3);
+  border-top: 1px solid var(--borderlt);
+  border-bottom: 1px solid var(--borderlt);
+  border-left: 3px solid var(--orange);
+  position: relative;
+  z-index: 1;
+}
+.summary-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  cursor: pointer;
+  gap: 8px;
+}
+.summary-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.summary-arrow {
+  font-size: 10px;
+  transition: transform 200ms;
+  color: var(--orange);
+}
+.summary-total {
+  font-family: var(--fn-d);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--txt);
+}
+.summary-body {
+  padding: 0 16px 16px;
+  display: none;
+}
+.summary-body.open { display: block; }
+
+/* PRODUCT PREVIEW ROW with thumbnail */
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.item-thumb {
+  width: 42px;
+  height: 42px;
+  background: var(--s2);
+  border: 1px solid var(--borderlt);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+/* 
+  REAL THUMBNAILS: inside .item-thumb put:
+  <img src="product-image.jpg" style="width:100%;height:100%;object-fit:cover">
+  
+  The quantity badge:
+*/
+.item-thumb-qty {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 16px;
+  height: 16px;
+  background: var(--orange);
+  color: white;
+  font-family: var(--fn-d);
+  font-weight: 800;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.item-thumb-icon {
+  font-size: 18px;
+  opacity: 0.3;
+}
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+.item-name {
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--txt);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.item-variant {
+  font-size: 11px;
+  color: var(--txt2);
+  margin-top: 2px;
+}
+.item-price {
+  font-family: var(--fn-d);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--txt);
+  flex-shrink: 0;
+}
+
+.discount-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.discount-input {
+  flex: 1;
+  background: var(--s2);
+  border: 1px solid var(--borderlt);
+  color: var(--txt);
+  font-family: var(--fn-d);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  outline: none;
+}
+.discount-input::placeholder { color: var(--txt3); }
+.discount-input:focus { border-color: var(--orange); }
+.discount-btn {
+  background: transparent;
+  border: 1px solid var(--ob);
+  color: var(--orange);
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.discount-btn:hover { background: var(--od); }
+
+/* ── SECTION CARD ── */
+.section-card {
+  background: transparent;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  margin-bottom: 2px;
+  padding: 20px 16px;
+  transition: border-left-color 200ms;
+  position: relative;
+  z-index: 1;
+}
+.section-card:focus-within { border-left-color: var(--orange); }
+
+.section-header {
+  font-family: var(--fn-d);
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--txt2);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-header::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+
+/* ── FIELDS ── */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field-label {
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--txt2);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.req { color: var(--orange); }
+.field-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--borderlt);
+  color: var(--txt);
+  font-family: var(--fn-b);
+  font-size: 14px;
+  padding: 13px 14px;
+  outline: none;
+  transition: border-color 200ms, box-shadow 200ms;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.field-input::placeholder { color: var(--txt3); font-size: 13px; }
+.field-input:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 2px rgba(232,102,10,0.10);
+}
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row-32 { display: grid; grid-template-columns: 3fr 2fr; gap: 10px; }
+select.field-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+textarea.field-input { min-height: 80px; resize: none; font-size: 13px; }
+
+/* ── CHECKBOX ── */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 6px 0;
+}
+.check-box {
+  width: 18px; height: 18px;
+  border: 1px solid var(--borderlt);
+  background: var(--s2);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.check-box.checked { background: var(--orange); border-color: var(--orange); }
+.check-box.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+.check-label { font-size: 12px; color: var(--txt2); line-height: 1.5; }
+.check-label span { color: var(--orange); }
+
+/* ── SHIPPING ── */
+.ship-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--s2);
+  border: 1px solid var(--borderlt);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.ship-option:last-child { margin-bottom: 0; }
+.ship-option.selected {
+  background: var(--od);
+  border-color: var(--ob);
+  border-left: 3px solid var(--orange);
+}
+.radio-dot {
+  width: 18px; height: 18px;
+  border: 2px solid var(--borderlt);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.ship-option.selected .radio-dot { border-color: var(--orange); }
+.ship-option.selected .radio-dot::after {
+  content: ''; width: 8px; height: 8px;
+  background: var(--orange); border-radius: 50%;
+}
+.ship-info { flex: 1; }
+.ship-name {
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--txt);
+  text-transform: uppercase;
+}
+.ship-desc { font-size: 11px; color: var(--txt2); margin-top: 3px; line-height: 1.4; }
+.ship-price { font-family: var(--fn-d); font-weight: 800; font-size: 14px; }
+.ship-price.free { color: var(--orange); }
+.ship-price.paid { color: var(--txt); }
+
+/* ── PAYMENT TABS ── */
+.pay-tabs {
+  display: flex;
+  margin-bottom: 16px;
+  border: 1px solid var(--borderlt);
+}
+.pay-tab {
+  flex: 1;
+  padding: 11px 8px;
+  text-align: center;
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--s2);
+  color: var(--txt2);
+  border: none;
+  border-right: 1px solid var(--borderlt);
+  cursor: pointer;
+  transition: all 150ms;
+}
+.pay-tab:last-child { border-right: none; }
+.pay-tab.active {
+  background: var(--od);
+  color: var(--orange);
+  box-shadow: inset 0 -2px 0 var(--orange);
+}
+.pay-card-logos {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+  opacity: 0.65;
+}
+.card-logo {
+  height: 22px;
+  background: #f0f0f0;
+  border: none;
+  padding: 3px 8px;
+  font-family: var(--fn-d);
+  font-weight: 900;
+  font-size: 11px;
+}
+
+/* ── TOTALS ── */
+.totals-block {
+  background: var(--s3);
+  border-top: 1px solid var(--borderlt);
+  border-bottom: 1px solid var(--borderlt);
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 1;
+}
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.total-row:last-child { border-bottom: none; }
+.total-label {
+  font-family: var(--fn-d);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--txt2);
+}
+.total-val { font-family: var(--fn-d); font-weight: 700; font-size: 14px; color: var(--txt); }
+.total-val.free { color: var(--orange); font-size: 12px; }
+.total-row.grand {
+  padding: 14px 16px;
+  border-top: 1px solid var(--borderlt);
+}
+.total-row.grand .total-label { font-size: 13px; color: var(--txt); font-weight: 800; }
+.total-row.grand .total-val { font-size: 24px; color: var(--orange); font-weight: 800; }
+
+/* ── LEGAL ── */
+.legal-block {
+  padding: 16px;
+  font-size: 11px;
+  color: var(--txt3);
+  line-height: 1.7;
+  position: relative;
+  z-index: 1;
+}
+.legal-block a { color: var(--orange); text-decoration: underline; }
+
+/* ── CTA BAR ── */
+.cta-bar {
+  position: sticky;
+  bottom: 0;
+  background: rgba(6,6,6,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--borderlt);
+  padding: 12px 16px 20px;
+  z-index: 50;
+  position: relative;
+}
+.cta-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: var(--orange);
+  color: white;
+  font-family: var(--fn-d);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 17px 20px;
+  border: none;
+  cursor: pointer;
+  transition: background 200ms;
+}
+.cta-btn:hover { background: #C45508; }
+.cta-btn-text { flex: 1; text-align: center; }
+.cta-arrows { font-size: 14px; opacity: 0.75; letter-spacing: 0; flex-shrink: 0; }
+.cta-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--txt3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: var(--fn-d);
+}
+
+.spacer { height: 3px; background: rgba(0,0,0,0.5); }
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+<div class="phone-wrap">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="back-btn">‹</div>
+    <!-- Barlow (not condensed) — matches app nav style -->
+    <div class="top-bar-title">Ολοκλήρωση Παραγγελίας</div>
+  </div>
+
+  <!-- BRAND STAMP -->
+  <div class="brand-stamp">
+    <!--
+      ════════════════════════════════════════
+      CODEX NOTE: Replace SVG below with real assets:
+        <img src="public/Logo_Mark.png" width="56" height="56" alt="">
+        <img src="public/LIOKAFTOS.png" height="20" alt="LIOKAFTOS">
+        <img src="public/HAIR_STUDIO.png" height="11" alt="HAIR STUDIO">
+      ════════════════════════════════════════
+    -->
+    <div class="brand-mark">
+      <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="10,50 10,10 19,10 30,33 30,10 40,10 40,50 31,50 19,27 19,50" fill="white"/>
+        <polygon points="40,10 52,10 52,22" fill="#E8660A"/>
+        <polygon points="10,50 10,38 22,50" fill="#E8660A"/>
+      </svg>
+    </div>
+    <div class="brand-wordmarks">
+      <div class="brand-name">LIOKAFTOS</div>
+      <div class="brand-sub">HAI&#x52; STUDIO</div>
+    </div>
+    <div class="brand-divider"></div>
+  </div>
+
+  <!-- ORDER SUMMARY COLLAPSIBLE -->
+  <div class="summary-bar">
+    <div class="summary-toggle" onclick="toggleSummary()">
+      <div class="summary-label">
+        Περίληψη Παραγγελίας
+        <span class="summary-arrow" id="summaryArrow">▾</span>
+      </div>
+      <div class="summary-total" id="chk-summary-total">220€</div>
+    </div>
+    <div class="summary-body" id="summaryBody">
+
+      <!-- PRODUCT ITEM WITH THUMBNAIL -->
+      <!--
+        CODEX NOTE: Each .summary-item is generated dynamically from cart items.
+        Inside .item-thumb, insert:
+          <img src="{product.image}" style="width:100%;height:100%;object-fit:cover;display:block">
+        with the .item-thumb-qty badge showing quantity.
+      -->
+      <div class="summary-item">
+        <div class="item-thumb">
+          <span class="item-thumb-icon">✂</span>
+          <div class="item-thumb-qty">1</div>
+        </div>
+        <div class="item-info">
+          <div class="item-name">Bee Keeper Professional</div>
+          <div class="item-variant">Scissors 6.0"</div>
+        </div>
+        <div class="item-price">185€</div>
+      </div>
+
+      <div class="summary-item">
+        <div class="item-thumb">
+          <span class="item-thumb-icon">💈</span>
+          <div class="item-thumb-qty">1</div>
+        </div>
+        <div class="item-info">
+          <div class="item-name">Styling Pomade</div>
+          <div class="item-variant">100ml</div>
+        </div>
+        <div class="item-price">35€</div>
+      </div>
+
+      <div class="discount-row">
+        <input class="discount-input" type="text" placeholder="ΚΩΔΙΚΟΣ ΕΚΠΤΩΣΗΣ">
+        <button class="discount-btn">ΕΦΑΡΜΟΓΗ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- CONTACT -->
+  <div class="section-card">
+    <div class="section-header">Επικοινωνία</div>
+    <div class="field">
+      <div class="field-label">Διεύθυνση Email <span class="req">*</span></div>
+      <input class="field-input" type="email" placeholder="email@παράδειγμα.gr">
+    </div>
+    <div class="check-row">
+      <div class="check-box checked"></div>
+      <div class="check-label">Θέλω να λαμβάνω ειδοποιήσεις για <span>νέα προϊόντα και προσφορές</span></div>
+    </div>
+    <div class="check-row" style="margin-top:4px">
+      <div class="check-box"></div>
+      <div class="check-label">Έχετε ήδη λογαριασμό; <span>Συνδεθείτε</span></div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- SHIPPING ADDRESS -->
+  <div class="section-card">
+    <div class="section-header">Στοιχεία Παράδοσης</div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Όνομα <span class="req">*</span></div>
+        <input class="field-input" type="text" placeholder="Νίκος">
+      </div>
+      <div class="field">
+        <div class="field-label">Επώνυμο <span class="req">*</span></div>
+        <input class="field-input" type="text" placeholder="Λιόκαυτος">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Οδός και Αριθμός <span class="req">*</span></div>
+      <input class="field-input" type="text" placeholder="π.χ. Αγωνιστών 87">
+    </div>
+    <div class="field">
+      <div class="field-label">Διαμέρισμα / Όροφος</div>
+      <input class="field-input" type="text" placeholder="Προαιρετικό">
+    </div>
+    <div class="field-row-32">
+      <div class="field">
+        <div class="field-label">Πόλη <span class="req">*</span></div>
+        <input class="field-input" type="text" placeholder="Αθήνα">
+      </div>
+      <div class="field">
+        <div class="field-label">ΤΚ <span class="req">*</span></div>
+        <input class="field-input" type="text" placeholder="12461">
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">Νομός / Περιοχή <span class="req">*</span></div>
+      <select class="field-input">
+        <option value="" disabled selected>Επιλέξτε νομό</option>
+        <option>Αττική</option>
+        <option>Θεσσαλονίκη</option>
+        <option>Άλλο</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="field-label">Τηλέφωνο <span class="req">*</span></div>
+      <input class="field-input" type="tel" placeholder="210 000 0000">
+    </div>
+    <div class="check-row" style="margin-top:4px">
+      <div class="check-box"></div>
+      <div class="check-label">Αποστολή σε <span>διαφορετική διεύθυνση</span>;</div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- ORDER NOTES -->
+  <div class="section-card">
+    <div class="section-header">
+      Σχόλια Παραγγελίας
+      <span style="font-weight:400;color:var(--txt3);letter-spacing:0.05em">(Προαιρετικό)</span>
+    </div>
+    <div class="field">
+      <textarea class="field-input" placeholder="Ειδικές οδηγίες παράδοσης κλπ."></textarea>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- SHIPPING METHOD -->
+  <div class="section-card">
+    <div class="section-header">Τρόπος Αποστολής</div>
+    <div class="ship-option selected">
+      <div class="radio-dot"></div>
+      <div class="ship-info">
+        <div class="ship-name">Courier — ACS / Speedex</div>
+        <div class="ship-desc">1–3 εργάσιμες ημέρες</div>
+      </div>
+      <div class="ship-price paid" id="ship-price-courier">3.50€</div>
+    </div>
+    <div class="ship-option">
+      <div class="radio-dot"></div>
+      <div class="ship-info">
+        <div class="ship-name">Παραλαβή από το Studio</div>
+        <div class="ship-desc">Χαϊδάρι, Αττική — χωρίς αναμονή</div>
+      </div>
+      <div class="ship-price free">ΔΩΡΕΑΝ</div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- PAYMENT METHOD -->
+  <div class="section-card">
+    <div class="section-header">Τρόπος Πληρωμής</div>
+    <div class="pay-tabs">
+      <button class="pay-tab active" onclick="setPayTab(this)">Κάρτα</button>
+      <button class="pay-tab" onclick="setPayTab(this)">Τράπεζα</button>
+      <button class="pay-tab" onclick="setPayTab(this)">Αντικαταβολή</button>
+    </div>
+    <div class="pay-card-logos">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/80px-Visa_Inc._logo.svg.png" height="18" alt="VISA" style="background:#fff;padding:2px 6px">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/60px-Mastercard-logo.svg.png" height="22" alt="MC">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/40px-American_Express_logo_%282018%29.svg.png" height="22" alt="AMEX">
+    </div>
+    <div class="field">
+      <div class="field-label">Αριθμός Κάρτας <span class="req">*</span></div>
+      <input class="field-input" type="text" placeholder="•••• •••• •••• ••••" style="letter-spacing:0.1em">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <div class="field-label">Λήξη <span class="req">*</span></div>
+        <input class="field-input" type="text" placeholder="MM / YY">
+      </div>
+      <div class="field">
+        <div class="field-label">CVV <span class="req">*</span></div>
+        <input class="field-input" type="text" placeholder="CVV">
+      </div>
+    </div>
+    <div class="check-row" style="margin-top:4px">
+      <div class="check-box"></div>
+      <div class="check-label">Αποθήκευση στον Λογαριασμό Μου</div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <!-- TOTALS -->
+  <div class="totals-block">
+    <div class="total-row">
+      <div class="total-label">Υποσύνολο</div>
+      <div class="total-val" id="chk-tot-sub">220€</div>
+    </div>
+    <div class="total-row">
+      <div class="total-label">Αποστολή</div>
+      <div class="total-val free" id="chk-tot-ship">ΔΩΡΕΑΝ</div>
+    </div>
+    <div class="total-row grand">
+      <div class="total-label">Σύνολο</div>
+      <div class="total-val" id="chk-tot-total">220€</div>
+    </div>
+  </div>
+
+  <!-- LEGAL -->
+  <div class="legal-block">
+    Τα προσωπικά σου δεδομένα θα χρησιμοποιηθούν για την επεξεργασία της παραγγελίας σου, σύμφωνα με την <a href="#">Πολιτική Απορρήτου</a> μας.
+  </div>
+
+  <!-- CTA BAR -->
+  <div class="cta-bar">
+    <button class="cta-btn">
+      <span class="cta-btn-text">ΟΛΟΚΛΗΡΩΣΗ ΠΑΡΑΓΓΕΛΙΑΣ</span>
+      <span class="cta-arrows">»</span>
+    </button>
+    <div class="cta-secure">🔒 &nbsp;Ασφαλής Πληρωμή SSL</div>
+  </div>
+
+</div>
+
+<script>
+function toggleSummary() {
+  const body = document.getElementById('summaryBody');
+  const arrow = document.getElementById('summaryArrow');
+  body.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▴' : '▾';
+}
+function setPayTab(el) {
+  document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+document.querySelectorAll('.ship-option').forEach(opt => {
+  opt.addEventListener('click', function() {
+    document.querySelectorAll('.ship-option').forEach(o => o.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+document.querySelectorAll('.check-box').forEach(cb => {
+  cb.addEventListener('click', () => cb.classList.toggle('checked'));
+});
+</script>
+</body>
+</html>

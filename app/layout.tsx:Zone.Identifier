@@ -1,0 +1,4 @@
+[ZoneTransfer]
+ZoneId=3
+ReferrerUrl=https://claude.ai/chat/18999e43-2f43-4975-acd4-c97cf2e92e43
+HostUrl=https://claude.ai/api/organizations/01e18c10-bae9-47f1-8957-b03c81828ea3/conversations/18999e43-2f43-4975-acd4-c97cf2e92e43/wiggle/download-file?path=%2Fmnt%2Fuser-data%2Foutputs%2Flayout.tsx
